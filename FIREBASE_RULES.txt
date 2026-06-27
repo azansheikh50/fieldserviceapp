@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow create: if isOwner(userId);
+      allow read, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    match /serviceRequests/{jobId} {
+      allow read: if signedIn()
+        && resource.data.assignedTechnicianId == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.assignedTechnicianId == request.auth.uid
+        && request.resource.data.assignedTechnicianId == resource.data.assignedTechnicianId
+        && request.resource.data.diff(resource.data).changedKeys()
+          .hasOnly(['status', 'serviceNotes', 'updatedAt', 'reportId', 'history', 'completedAt']);
+
+      allow create, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.technicianId == request.auth.uid;
+
+      allow read: if signedIn()
+        && resource.data.technicianId == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn()
+        && resource.data.technicianId == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.technicianId == request.auth.uid
+        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['read']);
+
+      allow create, delete: if false;
+    }
+  }
+}

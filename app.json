@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Field Service Manager",
+    "slug": "field-service-manager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#0f172a"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.teyzix.fieldservice"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
